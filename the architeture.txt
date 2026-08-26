@@ -1,0 +1,121 @@
+🟩 Green   = Grass
+🟨 Yellow  = Weak fire
+🟧 Orange  = Medium fire
+🟥 Red     = Strong fire
+⬛ Black   = Burned
+🟫 Brown   = Impassable
+🌳 Tree    = Forest
+
+🐇 Rabbit
+🐺 Wolf
+🦅 Eagle
+
+
+🟩 🟩 🟩 🟫 🟩 🟩 🟩
+🟩 🌳 🟩 🟫 🟩 🐇 🟩
+🟩 🟩 🟧 🟧 🟨 🟩 🟩
+🟫 🟫 🟥 🟥 🟧 🟩 🟩
+🟩 🐇 🟥 🟥 🟨 🌳 🟩
+🟩 🟩 ⬛ ⬛ 🟩 🦅 🟩
+
+
+src/
+│
+├── simulation/
+│   ├── Simulation.java
+│   ├── SimulationClock.java
+│   └── SimulationConfig.java
+│
+├── world/
+│   ├── World.java
+│   ├── Cell.java
+│   ├── CellType.java
+│   └── TerrainGenerator.java
+│
+├── fire/
+│   ├── Fire.java
+│   ├── FireSimulator.java
+│   └── FireSpreadModel.java
+│
+├── animals/
+│   ├── Animal.java
+│   ├── Rabbit.java
+│   ├── Wolf.java
+│   └── Eagle.java
+│
+├── environment/
+│   ├── Weather.java
+│   ├── Wind.java
+│   └── Climate.java
+│
+└── ui/
+    ├── GameWindow.java
+    ├── GridRenderer.java
+    └── StatisticsPanel.java
+
+
+
+
+
+              SIMULATION ENGINE
+                     │
+       ┌─────────────┼─────────────┐
+       ↓             ↓             ↓
+     World          Fire         Animals
+       │             │             │
+       └─────────────┼─────────────┘
+                     ↓
+                  STATE
+                     ↓
+                UI Renderer
+
+
+
+        ┌──────────────┐
+        │              │
+        ↓              │
+     🟩 GRASS          │
+        │              │
+        │ Rabbit eats  │
+        ↓              │
+     🟫 DIRT           │
+        │              │
+        │ Respawn      │
+        │ timer        │
+        ↓              │
+     🟩 GRASS ─────────┘
+
+
+
+
+plan-----> | Version  | What we build                           |
+| -------- | --------------------------------------- |
+| **V0.1** | 2D world + graphical grid               |
+| **V0.2** | Fire + burning progression              |
+| **V0.3** | Fire spread                             |
+| **V0.4** | Wind                                    |
+| **V0.5** | Trees                                   |
+| **V0.6** | Rabbits                                 |
+| **V0.7** | Wolves                                  |
+| **V0.8** | Eagles                                  |
+| **V0.9** | Weather + ecosystem statistics          |
+| **V1.0** | Save/load + polished UI + documentation |
+
+
+
+
+
+STEP 1
+JavaFX works
+     ↓
+STEP 2
+Create Canvas
+     ↓
+STEP 3
+Render World
+     ↓
+STEP 4
+Render Cell colors
+     ↓
+STEP 5
+Add terrain
