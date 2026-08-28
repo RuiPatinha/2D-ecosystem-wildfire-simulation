@@ -1,0 +1,63 @@
+package DuckCompany.Ui;
+
+import DuckCompany.World.Cell;
+import DuckCompany.World.CellType;
+import DuckCompany.World.World;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
+
+public class GridRenderer extends Canvas {
+
+    private Cell[][] grid;
+    private static final int CELL_SIZE = 40; // Tamanho de cada célula em pixéis
+
+    public GridRenderer(Cell[][] grid) {
+        this.grid = grid;
+        setWidth(grid.length * CELL_SIZE);
+        setHeight(grid[0].length * CELL_SIZE);
+        draw();
+    }
+
+    public void draw() {
+        GraphicsContext gc = getGraphicsContext2D();
+        gc.clearRect(0, 0, getWidth(), getHeight());
+
+        for (int x = 0; x < grid.length; x++) {
+            for (int y = 0; y < grid[x].length; y++) {
+                Cell cell = grid[x][y];
+
+                // 1. Preenche a célula com a cor correspondente ao tipo
+                gc.setFill(getColorForCellType(cell.getType()));
+                gc.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE - 2, CELL_SIZE - 2);
+
+                // 2. Desenha uma borda subtil à volta da célula
+                gc.setStroke(Color.web("#222222"));
+                gc.strokeRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE - 2, CELL_SIZE - 2);
+            }
+        }
+    }
+
+    private Color getColorForCellType(CellType type) {
+        switch (type) {
+            case GRASS:
+                return Color.web("#4CAF50");
+            case IMPASSABLE:
+                return Color.web("#607D8B");
+            case DIRT:
+                return Color.web("#8D6E63");
+            case TREE:
+                return Color.web("#2E7D32");
+            case WEAK_FIRE:
+                return Color.web("#FF9800");
+            case MEDIUM_FIRE:
+                return Color.web("#FF5722");
+            case STRONG_FIRE:
+                return Color.web("#F44336");
+            case BURNED:
+                return Color.web("#212121");
+            default:
+                return Color.WHITE;
+        }
+    }
+}

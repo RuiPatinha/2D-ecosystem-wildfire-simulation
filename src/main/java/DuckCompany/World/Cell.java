@@ -1,4 +1,4 @@
-package DuckCompany.world;
+package DuckCompany.World;
 
 public class Cell { //lets start to build the cells
 
