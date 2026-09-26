@@ -2,7 +2,6 @@ package DuckCompany.Ui;
 
 import DuckCompany.World.Cell;
 import DuckCompany.World.CellType;
-import DuckCompany.World.World;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
@@ -10,13 +9,27 @@ import javafx.scene.paint.Color;
 public class GridRenderer extends Canvas {
 
     private Cell[][] grid;
-    private static final int CELL_SIZE = 40; // Tamanho de cada célula em pixéis
+    private static final int CELL_SIZE = 20;
 
     public GridRenderer(Cell[][] grid) {
         this.grid = grid;
         setWidth(grid.length * CELL_SIZE);
         setHeight(grid[0].length * CELL_SIZE);
         draw();
+
+        setOnMouseClicked(event -> {
+            int x = (int) (event.getX() / CELL_SIZE);
+            int y = (int) (event.getY() / CELL_SIZE);
+
+            if (x >= 0 && x < grid.length &&
+                    y >= 0 && y < grid[0].length) {
+
+                if (grid[x][y].getType() == CellType.GRASS) {
+                    grid[x][y].setType(CellType.STRONG_FIRE);
+                    draw();
+                }
+            }
+        });
     }
 
     public void draw() {
@@ -27,11 +40,9 @@ public class GridRenderer extends Canvas {
             for (int y = 0; y < grid[x].length; y++) {
                 Cell cell = grid[x][y];
 
-                // 1. Preenche a célula com a cor correspondente ao tipo
                 gc.setFill(getColorForCellType(cell.getType()));
                 gc.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE - 2, CELL_SIZE - 2);
 
-                // 2. Desenha uma borda subtil à volta da célula
                 gc.setStroke(Color.web("#222222"));
                 gc.strokeRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE - 2, CELL_SIZE - 2);
             }

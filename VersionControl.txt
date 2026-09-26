@@ -1,0 +1,7 @@
+V0.4
+│
+├── Step 1 → Create Wind.java
+├── Step 2 → Create Weather.java
+├── Step 3 → Connect Weather to GameWindow
+├── Step 4 → Modify FireSimulator
+└── Step 5 → Test wind affecting fire

@@ -1,14 +1,13 @@
 package DuckCompany.Fire;
 
+import DuckCompany.Environment.Weather;
+import DuckCompany.Environment.Wind;
 import DuckCompany.World.Cell;
 import DuckCompany.World.CellType;
 
-import static DuckCompany.World.CellType.GRASS;
-import static DuckCompany.World.CellType.TREE;
-
 public class FireSimulator {
 
-    public static void updateFire(Cell[][] grid) {
+    public static void updateFire(Cell[][] grid, Weather weather) { //added Weather version 0.4
         int width = grid.length;
         int height = grid[0].length;
 
@@ -30,8 +29,15 @@ public class FireSimulator {
                     case GRASS:
                     case TREE:
 
-                        if (hasBurningNeighbor(grid, x, y)) { // if there are neighbors burning, the tile starts to burn
-                            nextTypes[x][y] = CellType.STRONG_FIRE;
+                        Wind fireDirection = getFireDirection(grid, x, y);
+
+                        if (fireDirection != Wind.NONE) {
+
+                            double chance = getFireSpreadChance(fireDirection, weather);
+
+                            if (Math.random() < chance) {
+                                nextTypes[x][y] = CellType.STRONG_FIRE;
+                            }
                         }
                         break;
 
@@ -60,26 +66,147 @@ public class FireSimulator {
             }
         }
     }
-    private static boolean hasBurningNeighbor(Cell[][] grid, int x, int y) {
-        int[] dx = {-1, 1, 0, 0};
-        int[] dy = {0, 0, -1, 1};
 
-        for (int i = 0; i < 4; i++) {
-            int nx = x + dx[i];
-            int ny = y + dy[i];
+    // version 0.4!! fire control!!
+    private static double getFireSpreadChance(Wind fireDirection, Weather weather) {
 
-            if (nx >= 0 && nx < grid.length && ny >= 0 && ny < grid[0].length) {
-                CellType neighborType = grid[nx][ny].getType();
+        Wind wind = weather.getWind();
 
-                if (neighborType == CellType.STRONG_FIRE ||
-                        neighborType == CellType.MEDIUM_FIRE ||
-                        neighborType == CellType.WEAK_FIRE) {
-                    return true;
-                }
-            }
+        if (wind == Wind.NONE) {
+            return 0.5;
         }
-        return false;
+
+        if (fireDirection == wind) {
+            return 0.8;
+        }
+
+        if (isOppositeDirection(fireDirection, wind)) {
+            return 0.2;
+        }
+
+        return 0.5;
     }
 
+    private static boolean isOppositeDirection(Wind first, Wind second) {
+
+        return (first == Wind.NORTH && second == Wind.SOUTH) ||
+                (first == Wind.SOUTH && second == Wind.NORTH) ||
+                (first == Wind.EAST && second == Wind.WEST) ||
+                (first == Wind.WEST && second == Wind.EAST);
+    }
+
+
+
+    private static Wind getFireDirection(Cell[][] grid, int x, int y) {
+
+        // Check if the fire is on the left
+        if (isBurning(grid, x - 1, y)) {
+            return Wind.EAST;
+        }
+
+        // Check if the fire is on the right
+        if (isBurning(grid, x + 1, y)) {
+            return Wind.WEST;
+        }
+
+        // Check if the fire is above
+        if (isBurning(grid, x, y - 1)) {
+            return Wind.SOUTH;
+        }
+
+        // Check if the fire is below
+        if (isBurning(grid, x, y + 1)) {
+            return Wind.NORTH;
+        }
+
+        return Wind.NONE;
+    }
+
+    private static boolean isBurning(Cell[][] grid, int x, int y) {
+
+        if (x < 0 || x >= grid.length ||
+                y < 0 || y >= grid[0].length) {
+            return false;
+        }
+
+        CellType type = grid[x][y].getType();
+
+        return type == CellType.STRONG_FIRE ||
+                type == CellType.MEDIUM_FIRE ||
+                type == CellType.WEAK_FIRE;
+    }
+
+//    private static boolean isDownwindFromFire(Cell[][] grid, int x, int y, Wind wind) {
+//
+//        switch (wind) {
+//
+//            case EAST:
+//                return isBurning(grid, x - 1, y);
+//
+//            case WEST:
+//                return isBurning(grid, x + 1, y);
+//
+//            case NORTH:
+//                return isBurning(grid, x, y + 1);
+//
+//            case SOUTH:
+//                return isBurning(grid, x, y - 1);
+//
+//            default:
+//                return false;
+//        }
+//    }
+//
+//    private static boolean isUpwindFromFire(Cell[][] grid, int x, int y, Wind wind) {
+//
+//        switch (wind) {
+//
+//            case EAST:
+//                return isBurning(grid, x + 1, y);
+//
+//            case WEST:
+//                return isBurning(grid, x - 1, y);
+//
+//            case NORTH:
+//                return isBurning(grid, x, y - 1);
+//
+//            case SOUTH:
+//                return isBurning(grid, x, y + 1);
+//
+//            default:
+//                return false;
+//        }
+//    }
+
+    // we used this method for version 0.0 until 0.4 , we will change because we need to now whether one exist not just which neighbour is burning
+//    private static boolean hasBurningNeighbor(Cell[][] grid, int x, int y) {
+//        int[] dx = {-1, 1, 0, 0};
+//        int[] dy = {0, 0, -1, 1};
+//
+//        for (int i = 0; i < 4; i++) {
+//            int nx = x + dx[i];
+//            int ny = y + dy[i];
+//
+//            if (nx >= 0 && nx < grid.length && ny >= 0 && ny < grid[0].length) {
+//                CellType neighborType = grid[nx][ny].getType();
+//
+//                if (neighborType == CellType.STRONG_FIRE ||
+//                        neighborType == CellType.MEDIUM_FIRE ||
+//                        neighborType == CellType.WEAK_FIRE) {
+//                    return true;
+//                }
+//            }
+//        }
+//        return false;
+//    }
+//
+//}
+
+// version  0.4 WEATHER AND WIND
 }
+
+
+
+
+
 
