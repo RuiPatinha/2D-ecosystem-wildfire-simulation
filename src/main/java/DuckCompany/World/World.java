@@ -1,9 +1,12 @@
 package DuckCompany.World;
 
+import DuckCompany.Animals.Rabbit;
+
 public class World {
     private final int rows;
     private final int columns;
     private final Cell[][] cells; // This will act as our main grid [columns][rows]
+    private Rabbit rabbit;
 
     public World(int columns, int rows) {
         this.columns = columns;
@@ -13,6 +16,8 @@ public class World {
         this.cells = new Cell[columns][rows];
 
         initialize();
+
+//        rabbit = new Rabbit(columns / 2 , rows / 2);
     }
 
     private void initialize() {
@@ -39,4 +44,10 @@ public class World {
     public int getColumns() {
         return columns;
     }
+
+//    public Rabbit getRabbit() {
+//        return rabbit;
+//    }
 }
+
+

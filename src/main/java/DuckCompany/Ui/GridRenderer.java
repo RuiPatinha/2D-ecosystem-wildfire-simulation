@@ -1,5 +1,7 @@
 package DuckCompany.Ui;
 
+import DuckCompany.Animals.Animal;
+import DuckCompany.Animals.AnimalManager;
 import DuckCompany.World.Cell;
 import DuckCompany.World.CellType;
 import javafx.scene.canvas.Canvas;
@@ -10,9 +12,11 @@ public class GridRenderer extends Canvas {
 
     private Cell[][] grid;
     private static final int CELL_SIZE = 20;
+    private AnimalManager animalManager;
 
-    public GridRenderer(Cell[][] grid) {
+    public GridRenderer(Cell[][] grid, AnimalManager animalManager) {
         this.grid = grid;
+        this.animalManager= animalManager;
         setWidth(grid.length * CELL_SIZE);
         setHeight(grid[0].length * CELL_SIZE);
         draw();
@@ -46,6 +50,16 @@ public class GridRenderer extends Canvas {
                 gc.setStroke(Color.web("#222222"));
                 gc.strokeRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE - 2, CELL_SIZE - 2);
             }
+        }
+        for (Animal animal : animalManager.getAnimals()) {
+            gc.setFill(Color.WHITE);
+
+            gc.fillOval(
+                    animal.getX() * CELL_SIZE + 4,
+                    animal.getY() * CELL_SIZE + 4,
+                    CELL_SIZE - 8,
+                    CELL_SIZE - 8
+            );
         }
     }
 

@@ -1,5 +1,7 @@
 package DuckCompany.Ui;
 
+import DuckCompany.Animals.AnimalManager;
+import DuckCompany.Animals.Rabbit;
 import DuckCompany.Environment.Weather;
 import DuckCompany.Environment.Wind;
 import DuckCompany.Fire.FireSimulator;
@@ -30,12 +32,15 @@ public class GameWindow {
 
         // 2. Use your World and TerrainGenerator classes
         World world = new World(cols, rows);
+        AnimalManager animalManager = new AnimalManager();
+        animalManager.addAnimal(new Rabbit(cols / 2 , rows / 2));
+
         TerrainGenerator generator = new TerrainGenerator();
         generator.generate(world);
         Weather weather = new  Weather(Wind.EAST);//added version 0.4 wind control
 
         // 3. Setup Renderer and UI Scene
-        renderer = new GridRenderer(world.getGrid()); // Pass the Cell[][] grid
+        renderer = new GridRenderer(world.getGrid(), animalManager); // Pass the Cell[][] grid
 //        StackPane root = new StackPane(renderer); changes on the 0.4 version
         Label windLabel = new Label("wind: " + weather.getWind());
         StackPane root = new StackPane(renderer);
