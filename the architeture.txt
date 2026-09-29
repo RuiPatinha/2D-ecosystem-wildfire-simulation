@@ -70,25 +70,7 @@ src/
                 UI Renderer
 
 
-
-        ┌──────────────┐
-        │              │
-        ↓              │
-     🟩 GRASS          │
-        │              │
-        │ Rabbit eats  │
-        ↓              │
-     🟫 DIRT           │
-        │              │
-        │ Respawn      │
-        │ timer        │
-        ↓              │
-     🟩 GRASS ─────────┘
-
-
-
-
-plan-----> | Version  | What we build                           |
+plan-----> | Version  | What we build                        |
 | -------- | --------------------------------------- |
 | **V0.1** | 2D world + graphical grid               |
 | **V0.2** | Fire + burning progression              |
@@ -100,22 +82,3 @@ plan-----> | Version  | What we build                           |
 | **V0.8** | Eagles                                  |
 | **V0.9** | Weather + ecosystem statistics          |
 | **V1.0** | Save/load + polished UI + documentation |
-
-
-
-
-
-STEP 1
-JavaFX works
-     ↓
-STEP 2
-Create Canvas
-     ↓
-STEP 3
-Render World
-     ↓
-STEP 4
-Render Cell colors
-     ↓
-STEP 5
-Add terrain
