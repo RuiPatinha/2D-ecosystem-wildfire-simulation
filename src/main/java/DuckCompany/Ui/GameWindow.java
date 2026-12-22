@@ -8,6 +8,7 @@ import DuckCompany.Fire.FireSimulator;
 import DuckCompany.Simulation.SimulationClock;
 import DuckCompany.World.CellType;
 import DuckCompany.World.TerrainGenerator;
+import DuckCompany.World.Vegetation;
 import DuckCompany.World.World;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
@@ -17,9 +18,12 @@ import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.scene.input.KeyCode;
 
+import java.util.Random;
+
 
 public class GameWindow {
     private GridRenderer renderer;
+    private final Random random = new Random();
     private static final int CELL_SIZE = 20;
 
     public void initializeAndStart(Stage primaryStage) {
@@ -35,7 +39,7 @@ public class GameWindow {
         AnimalManager animalManager = new AnimalManager();
         animalManager.addAnimal(new Rabbit(cols / 2 , rows / 2));
 
-        TerrainGenerator generator = new TerrainGenerator();
+        TerrainGenerator generator = new TerrainGenerator(random);
         generator.generate(world);
         Weather weather = new  Weather(Wind.EAST);//added version 0.4 wind control
 
@@ -69,7 +73,9 @@ public class GameWindow {
 
         // 4. Start Simulation Clock
         SimulationClock clock = new SimulationClock(2, () -> {
-            FireSimulator.updateFire(world.getGrid(), weather); // added version 0.4 // Update fire logic
+            world.growOlder();
+            FireSimulator.updateFire(world.getGrid(), weather, random);
+            Vegetation.update(world, random);
             renderer.draw();                           // Redraw screen
         });
 
