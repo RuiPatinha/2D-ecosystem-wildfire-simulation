@@ -85,4 +85,4 @@ same story.
 
 ## Artwork
 
-The animals and trees come from a third-party asset pack, which belongs to its author.
+The animals and trees are open source artwork, made for this game by friends of mine.
