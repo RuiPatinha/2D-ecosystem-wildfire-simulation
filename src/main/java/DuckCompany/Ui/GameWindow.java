@@ -67,9 +67,9 @@ public class GameWindow {
         renderer.draw(progress);
 
         AnimalManager animals = simulation.getAnimals();
-        status.setText("Rabbits: %d    Foxes: %d    Wind: %s    Speed: %dx    Tick: %d".formatted(
+        status.setText("Rabbits: %d    Foxes: %d    Wind: %s    Event: %s    Speed: %dx    Tick: %d".formatted(
                 animals.count(AnimalType.RABBIT), animals.count(AnimalType.FOX),
-                simulation.getWeather().getWind(), clock.getTicksPerSecond(), simulation.getTick()));
+                simulation.getWeather().getWind(), simulation.getWeather().getEvent().getLabel(), clock.getTicksPerSecond(), simulation.getTick()));
     }
 
     private HBox createControlBar() {

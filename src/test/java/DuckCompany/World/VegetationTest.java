@@ -1,5 +1,6 @@
 package DuckCompany.World;
 
+import DuckCompany.Environment.Event;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
@@ -11,9 +12,13 @@ class VegetationTest {
     private final Random random = new Random(42);
 
     private void tick(World world, int times) {
+        tick(world, Event.NONE, times);
+    }
+
+    private void tick(World world, Event event, int times) {
         for (int i = 0; i < times; i++) {
             world.growOlder();
-            Vegetation.update(world, random);
+            Vegetation.update(world, event, random);
         }
     }
 
@@ -59,5 +64,28 @@ class VegetationTest {
         assertTrue(trees > 50, "trees " + trees);
         assertTrue(rocks > 50, "rocks " + rocks);
         assertTrue(grass > trees + rocks, "grass " + grass);
+    }
+
+    @Test
+    void grassGrowsBackMoreSlowlyInADrought() {
+        assertTrue(countGrassAfterGrazing(Event.DROUGHT) < countGrassAfterGrazing(Event.NONE) / 2);
+    }
+
+    private int countGrassAfterGrazing(Event event) {
+        World world = new World(30, 30);
+        for (Cell[] column : world.getGrid()) {
+            for (Cell cell : column) {
+                cell.setType(CellType.DIRT);
+            }
+        }
+        tick(world, event, Vegetation.EATEN_GRASS_TICKS + 5);
+
+        int grass = 0;
+        for (Cell[] column : world.getGrid()) {
+            for (Cell cell : column) {
+                if (cell.getType() == CellType.GRASS) grass++;
+            }
+        }
+        return grass;
     }
 }

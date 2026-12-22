@@ -1,5 +1,6 @@
 package DuckCompany.Animals;
 
+import DuckCompany.Environment.Event;
 import DuckCompany.World.CellType;
 import DuckCompany.World.World;
 import org.junit.jupiter.api.Test;
@@ -21,7 +22,7 @@ class AnimalTest {
 
     private void tick(int times) {
         for (int i = 0; i < times; i++) {
-            animals.update(world, random);
+            animals.update(world, Event.NONE, random);
         }
     }
 
@@ -108,19 +109,91 @@ class AnimalTest {
     }
 
     @Test
-    void twoWellFedRabbitsHaveABaby() {
+    void babiesAreBornSomeTimeAfterTheParentsMeet() {
         Rabbit first = add(new Rabbit(5, 5));
         Rabbit second = add(new Rabbit(6, 5));
-        first.eat(100);
-        second.eat(100);
 
-        for (int i = 0; i < 40 && animals.count(AnimalType.RABBIT) == 2; i++) {
+        int ticks = 0;
+        while (animals.count(AnimalType.RABBIT) == 2 && ticks < 100) {
             first.eat(100);
             second.eat(100);
             tick(1);
+            ticks++;
         }
 
-        assertEquals(3, animals.count(AnimalType.RABBIT));
+        assertTrue(animals.count(AnimalType.RABBIT) > 2);
+        assertEquals(first.getBreedingPause() + first.getPregnancyTicks(), ticks, 1);
+    }
+
+    @Test
+    void aHungryFoxDoesNotBreed() {
+        fillWorld(CellType.DIRT);
+        add(new Fox(5, 5));
+        add(new Fox(6, 5));
+
+        for (int i = 0; i < 300; i++) {
+            tick(1);
+            assertTrue(animals.count(AnimalType.FOX) <= 2);
+        }
+    }
+
+    @Test
+    void aFoxLivesLongerThanItsEnergyThanksToOtherFood() {
+        fillWorld(CellType.DIRT);
+        Fox fox = add(new Fox(5, 5));
+        tick(fox.getEnergy());
+        assertEquals(1, animals.count(AnimalType.FOX));
+
+        tick(200);
+        assertEquals(0, animals.count(AnimalType.FOX), "but it can't live like that forever");
+    }
+
+    @Test
+    void aFullFoxLeavesRabbitsAlone() {
+        fillWorld(CellType.DIRT);
+        for (int i = 0; i < 100; i++) {
+            AnimalManager pair = new AnimalManager();
+            Fox fox = new Fox(5, 5);
+            fox.eat(100);
+            pair.addAnimal(fox);
+            pair.addAnimal(new Rabbit(6, 5));
+            fox.live(world, pair, random);
+            assertEquals(1, pair.count(AnimalType.RABBIT));
+        }
+    }
+
+    @Test
+    void diseaseKillsRabbitsButNotFoxes() {
+        assertTrue(countSurvivors(AnimalType.RABBIT, Event.DISEASE) < countSurvivors(AnimalType.RABBIT, Event.NONE));
+        assertEquals(countSurvivors(AnimalType.FOX, Event.NONE), countSurvivors(AnimalType.FOX, Event.DISEASE));
+    }
+
+    @Test
+    void aHarshWinterCostsMoreEnergy() {
+        assertTrue(energyAfterTenTicks(Event.HARSH_WINTER) < energyAfterTenTicks(Event.NONE));
+    }
+
+    private int countSurvivors(AnimalType type, Event event) {
+        AnimalManager group = new AnimalManager();
+        for (int x = 0; x < 20; x++) {
+            for (int y = 0; y < 20; y += 2) {
+                group.addAnimal(type == AnimalType.RABBIT ? new Rabbit(x, y) : new Fox(x, y));
+            }
+        }
+        for (int i = 0; i < 10; i++) {
+            group.update(world, event, random);
+        }
+        return group.count(type);
+    }
+
+    private int energyAfterTenTicks(Event event) {
+        AnimalManager alone = new AnimalManager();
+        Fox fox = new Fox(5, 5);
+        alone.addAnimal(fox);
+        for (int i = 0; i < 10; i++) {
+            alone.update(world, event, random);
+        }
+        return fox.getEnergy();
     }
 
     @Test

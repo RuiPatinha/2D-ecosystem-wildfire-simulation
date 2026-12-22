@@ -23,14 +23,15 @@ import java.util.Random;
  */
 public class Simulation {
 
-    private static final int CELLS_PER_RABBIT = 30;
-    private static final int CELLS_PER_FOX = 300;
+    private static final int CELLS_PER_RABBIT = 25;
+    private static final int CELLS_PER_FOX = 90;
 
-    // When a species dies out, a few new animals arrive from outside the map
+    // Animals from outside the map move in when a species is nearly gone, and foxes follow plenty of food
     private static final double ARRIVAL_CHANCE = 0.02;
     private static final int RABBITS_ARRIVING = 6;
     private static final int FOXES_ARRIVING = 3;
-    private static final int RABBITS_TO_ATTRACT_FOXES = 40;
+    private static final int TOO_FEW_RABBITS = 10;
+    private static final int RABBITS_TO_ATTRACT_FOXES = 25; // for each fox that already lives here
 
     private final World world;
     private final Weather weather;
@@ -52,10 +53,11 @@ public class Simulation {
 
     public void step() {
         tick++;
+        weather.update(random);
         world.growOlder();
         FireSimulator.updateFire(world.getGrid(), weather, random);
-        Vegetation.update(world, random);
-        animals.update(world, random);
+        Vegetation.update(world, weather.getEvent(), random);
+        animals.update(world, weather.getEvent(), random);
         welcomeNewAnimals();
     }
 
@@ -88,10 +90,11 @@ public class Simulation {
         int from = random.nextBoolean() ? 0 : world.getColumns() - edge;
         int rabbits = animals.count(AnimalType.RABBIT);
 
-        // Fewer than two can't breed, so the species is already lost
-        if (rabbits < 2) {
+        int foxes = animals.count(AnimalType.FOX);
+
+        if (rabbits < TOO_FEW_RABBITS) {
             addAnimals(AnimalType.RABBIT, RABBITS_ARRIVING, from, edge);
-        } else if (animals.count(AnimalType.FOX) < 2 && rabbits >= RABBITS_TO_ATTRACT_FOXES) {
+        } else if (rabbits >= RABBITS_TO_ATTRACT_FOXES * (foxes + 1)) {
             addAnimals(AnimalType.FOX, FOXES_ARRIVING, from, edge);
         }
     }

@@ -35,12 +35,21 @@ class SimulationTest {
 
     @Test
     void rabbitsAndFoxesLiveTogetherForALongTime() {
-        Simulation simulation = new Simulation(96, 50, new Random(1));
-        for (int i = 0; i < 1000; i++) {
+        Simulation simulation = new Simulation(96, 53, new Random(1));
+        int allRabbits = 0;
+        int allFoxes = 0;
+        for (int i = 0; i < 1500; i++) {
             simulation.step();
-            assertTrue(simulation.getAnimals().count(AnimalType.RABBIT) > 0, "no rabbits at tick " + i);
-            assertTrue(simulation.getAnimals().count(AnimalType.FOX) > 0, "no foxes at tick " + i);
+            int rabbits = simulation.getAnimals().count(AnimalType.RABBIT);
+            int foxes = simulation.getAnimals().count(AnimalType.FOX);
+            assertTrue(rabbits > 0, "no rabbits at tick " + i);
+            assertTrue(foxes > 0, "no foxes at tick " + i);
+            allRabbits += rabbits;
+            allFoxes += foxes;
         }
+
+        double rabbitsPerFox = (double) allRabbits / allFoxes;
+        assertTrue(rabbitsPerFox > 2 && rabbitsPerFox < 8, "rabbits per fox: " + rabbitsPerFox);
     }
 
     @Test
@@ -74,5 +83,44 @@ class SimulationTest {
         assertTrue(simulation.startFire(2, 2));
         assertFalse(simulation.startFire(3, 3));
         assertFalse(simulation.startFire(-1, 50));
+    }
+
+    @Test
+    void foxesFollowTheRabbitsWithADelay() {
+        int ticks = 1500;
+        int[] rabbits = new int[ticks];
+        int[] foxes = new int[ticks];
+        Simulation simulation = new Simulation(96, 53, new Random(1));
+        for (int i = 0; i < ticks; i++) {
+            simulation.step();
+            rabbits[i] = simulation.getAnimals().count(AnimalType.RABBIT);
+            foxes[i] = simulation.getAnimals().count(AnimalType.FOX);
+        }
+
+        double sameTime = correlation(rabbits, foxes, 0);
+        double later = correlation(rabbits, foxes, 180);
+        assertTrue(later > 0.5 && later > sameTime, "same time " + sameTime + ", later " + later);
+    }
+
+    // From -1 to 1: how closely the foxes follow what the rabbits did "delay" ticks before
+    private double correlation(int[] rabbits, int[] foxes, int delay) {
+        int count = rabbits.length - delay;
+        double rabbitMean = 0;
+        double foxMean = 0;
+        for (int i = 0; i < count; i++) {
+            rabbitMean += (double) rabbits[i] / count;
+            foxMean += (double) foxes[i + delay] / count;
+        }
+        double together = 0;
+        double rabbitSpread = 0;
+        double foxSpread = 0;
+        for (int i = 0; i < count; i++) {
+            double r = rabbits[i] - rabbitMean;
+            double f = foxes[i + delay] - foxMean;
+            together += r * f;
+            rabbitSpread += r * r;
+            foxSpread += f * f;
+        }
+        return together / Math.sqrt(rabbitSpread * foxSpread);
     }
 }

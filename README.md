@@ -49,14 +49,23 @@ as long. Rocks and bare ground stop it.
 
 **Plants** grow back: grass that was eaten first, burned grass later and burned trees last.
 
-**Rabbits** eat grass, run from foxes and are hidden from them among the trees. Two well-fed
-rabbits near each other can have a baby, unless the area is already crowded.
+**Rabbits** eat grass, run from foxes and are hidden from them among the trees. Well-fed rabbits
+have babies, unless the area is already crowded.
 
-**Foxes** hunt when they are hungry. They move twice as fast as rabbits, but a catch only
-works 40% of the time.
+**Foxes** hunt when they are hungry and stop when they are full. They move twice as fast as
+rabbits, but only one attack in four works. When rabbits are scarce, foxes get by on insects and
+berries: enough to survive a little longer, but not to have babies.
 
-All animals run from fire, starve without food and die of old age. If a species disappears,
-a few new animals eventually arrive from the edge of the map.
+**Predator and prey** depend on each other. More rabbits mean better-fed foxes, and better-fed
+foxes have more babies. Pregnancy takes time, so the foxes peak well after the rabbits do. Then
+too many foxes hunt too few rabbits, the foxes starve, and the rabbits recover. Nothing in the
+code sets these numbers: the cycle comes from the rules above, and it isn't guaranteed.
+
+**Hard times** come at random: droughts slow down the grass and feed the fires, harsh winters
+make animals hungrier, and disease kills some of the rabbits.
+
+All animals run from fire, starve without food and die of old age. When a species is almost
+gone, or there is plenty of food for foxes, new animals move in from the edge of the map.
 
 ## How the code is organised
 
@@ -64,7 +73,7 @@ a few new animals eventually arrive from the edge of the map.
 | --- | --- |
 | `World` | The grid, how the map is generated and how plants grow back |
 | `Fire` | How fire spreads and burns out |
-| `Environment` | Wind and weather |
+| `Environment` | Wind, drought, winter and disease |
 | `Animals` | What all animals share, plus the rabbit and the fox |
 | `Simulation` | Puts everything together, one tick at a time |
 | `Ui` | The JavaFX window and the drawing |

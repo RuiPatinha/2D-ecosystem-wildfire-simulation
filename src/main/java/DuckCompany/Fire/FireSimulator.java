@@ -1,5 +1,6 @@
 package DuckCompany.Fire;
 
+import DuckCompany.Environment.Event;
 import DuckCompany.Environment.Weather;
 import DuckCompany.Environment.Wind;
 import DuckCompany.World.Cell;
@@ -15,6 +16,7 @@ public class FireSimulator {
 
     // Trees catch fire less easily than grass, but each fire stage lasts longer
     private static final double TREE_CHANCE_FACTOR = 0.6;
+    private static final double DROUGHT_CHANCE_FACTOR = 1.2;
     static final int GRASS_STAGE_TICKS = 1;
     static final int TREE_STAGE_TICKS = 3;
 
@@ -46,6 +48,9 @@ public class FireSimulator {
             double chance = getCatchFireChance(grid, x, y, weather.getWind());
             if (type == CellType.TREE) {
                 chance *= TREE_CHANCE_FACTOR;
+            }
+            if (weather.getEvent() == Event.DROUGHT) {
+                chance *= DROUGHT_CHANCE_FACTOR;
             }
             return random.nextDouble() < chance ? CellType.STRONG_FIRE : type;
         }

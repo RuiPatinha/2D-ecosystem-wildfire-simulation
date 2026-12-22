@@ -1,5 +1,6 @@
 package DuckCompany.Animals;
 
+import DuckCompany.Environment.Event;
 import DuckCompany.World.World;
 
 import java.util.Collection;
@@ -11,6 +12,9 @@ import java.util.Random;
 
 /** Knows where every animal is. There is never more than one animal in a cell. */
 public class AnimalManager {
+
+    private static final double DISEASE_DEATH_CHANCE = 0.01; // for each tick
+    private static final double WINTER_HUNGER_CHANCE = 0.5;
 
     private final Map<Position, Animal> animals = new LinkedHashMap<>();
 
@@ -47,7 +51,7 @@ public class AnimalManager {
         addAnimal(animal);
     }
 
-    public void update(World world, Random random) {
+    public void update(World world, Event event, Random random) {
         animals.values().removeIf(a ->
                 world.getCell(a.getPosition().x(), a.getPosition().y()).isBurning());
 
@@ -56,7 +60,12 @@ public class AnimalManager {
                 continue; // eaten earlier in this tick
             }
             animal.live(world, this, random);
-            if (animal.isDead()) {
+            if (event == Event.HARSH_WINTER && random.nextDouble() < WINTER_HUNGER_CHANCE) {
+                animal.loseEnergy(1);
+            }
+            boolean sick = event == Event.DISEASE && animal.getType() == AnimalType.RABBIT
+                    && random.nextDouble() < DISEASE_DEATH_CHANCE;
+            if (sick || animal.isDead()) {
                 removeAnimal(animal);
             }
         }

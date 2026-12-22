@@ -71,12 +71,22 @@ public class Rabbit extends Animal {
 
     @Override
     protected int getBreedingPause() {
-        return 18;
+        return 14;
+    }
+
+    @Override
+    protected int getPregnancyTicks() {
+        return 8;
+    }
+
+    @Override
+    protected int getMaxLitter() {
+        return 3;
     }
 
     @Override
     protected int getTerritory() {
-        return 3;
+        return 4;
     }
 
     @Override

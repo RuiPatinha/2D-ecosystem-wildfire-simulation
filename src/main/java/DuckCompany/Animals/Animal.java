@@ -26,6 +26,7 @@ public abstract class Animal {
     private int energy;
     private int age;
     private int ticksUntilBreeding;
+    private int ticksUntilBirth; // 0 when it is not expecting babies
 
     protected Animal(int x, int y, int energy) {
         this.position = new Position(x, y);
@@ -44,6 +45,10 @@ public abstract class Animal {
 
     protected abstract int getBreedingPause();
 
+    protected abstract int getPregnancyTicks();
+
+    protected abstract int getMaxLitter();
+
     /** How far apart the species spreads out. */
     protected abstract int getTerritory();
 
@@ -59,11 +64,18 @@ public abstract class Animal {
         age++;
         ticksUntilBreeding--;
 
+        if (isPregnant()) {
+            ticksUntilBirth--;
+            if (ticksUntilBirth == 0) {
+                giveBirth(world, animals, random);
+            }
+        }
+
         Position fire = findNearest(FIRE_SIGHT, random, p -> world.contains(p.x(), p.y())
                 && world.getCell(p.x(), p.y()).isBurning());
         if (fire != null) {
             runAwayFrom(fire, world, animals, random);
-        } else if (!breed(world, animals, random)) {
+        } else if (!findPartner(world, animals, random)) {
             act(world, animals, random);
         }
     }
@@ -75,14 +87,20 @@ public abstract class Animal {
     // ── Breeding ────────────────────────────────────────────────
 
     private boolean canBreed() {
-        return energy >= getBreedingEnergy() && ticksUntilBreeding <= 0;
+        return energy >= getBreedingEnergy() && ticksUntilBreeding <= 0 && !isPregnant();
     }
 
-    private boolean breed(World world, AnimalManager animals, Random random) {
+    private boolean isPregnant() {
+        return ticksUntilBirth > 0;
+    }
+
+    /** Looks for a partner and walks to it. The babies are born later, see {@link #giveBirth}. */
+    private boolean findPartner(World world, AnimalManager animals, Random random) {
         if (!canBreed() || countOwnSpecies(getTerritory(), animals) > MAX_NEIGHBOURS) {
             return false;
         }
-        Position partner = findNearest(3 * getTerritory(), random, p -> animals.isAt(p, getType()) && animals.getAt(p).canBreed());
+        Position partner = findNearest(3 * getTerritory(), random,
+                p -> animals.isAt(p, getType()) && animals.getAt(p).canBreed());
         if (partner == null) {
             return false;
         }
@@ -90,21 +108,29 @@ public abstract class Animal {
             walkTowards(partner, world, animals, random);
             return true;
         }
-        List<Position> nest = getFreeNeighbours(world, animals);
-        if (nest.isEmpty()) {
-            return false;
-        }
 
-        Position place = nest.get(random.nextInt(nest.size()));
-        Animal baby = createBaby(place.x(), place.y());
-        animals.addAnimal(baby);
-
-        // Both parents share the cost of the baby
-        for (Animal parent : List.of(this, animals.getAt(partner))) {
-            parent.energy -= baby.energy / 2;
-            parent.ticksUntilBreeding = getBreedingPause();
-        }
+        ticksUntilBirth = getPregnancyTicks();
+        ticksUntilBreeding = getBreedingPause();
+        animals.getAt(partner).ticksUntilBreeding = getBreedingPause();
         return true;
+    }
+
+    /** Every baby costs the mother energy, so a well-fed mother has more of them. */
+    private void giveBirth(World world, AnimalManager animals, Random random) {
+        for (int i = 0; i < getMaxLitter(); i++) {
+            List<Position> nest = getFreeNeighbours(world, animals);
+            if (nest.isEmpty()) {
+                return;
+            }
+            Position place = nest.get(random.nextInt(nest.size()));
+            Animal baby = createBaby(place.x(), place.y());
+            int cost = baby.energy / 2;
+            if (energy <= 2 * cost) {
+                return;
+            }
+            energy -= cost;
+            animals.addAnimal(baby);
+        }
     }
 
     private int countOwnSpecies(int distance, AnimalManager animals) {
@@ -226,6 +252,10 @@ public abstract class Animal {
     }
 
     // ── State ───────────────────────────────────────────────────
+
+    void loseEnergy(int amount) {
+        energy -= amount;
+    }
 
     protected void eat(int amount) {
         energy = Math.min(getMaxEnergy(), energy + amount);

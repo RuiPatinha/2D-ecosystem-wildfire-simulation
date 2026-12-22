@@ -5,14 +5,20 @@ import DuckCompany.World.World;
 
 import java.util.Random;
 
-/** Hunts rabbits when it is hungry. It can't see the ones hiding among the trees. */
+/**
+ * Hunts rabbits when it is hungry. It can't see the ones hiding among the trees.
+ * When rabbits are scarce it lives on insects and berries: enough to survive for longer, but not to breed.
+ */
 public class Fox extends Animal {
 
-    private static final int START_ENERGY = 60;
-    private static final int RABBIT_ENERGY = 35;
-    private static final int RABBIT_SIGHT = 7;
+    private static final int START_ENERGY = 40;
+    private static final int RABBIT_ENERGY = 30;
+    private static final int RABBIT_SIGHT = 4; // short, so the last few rabbits are hard to find
     private static final int STEPS_WHEN_HUNTING = 2; // faster than a rabbit, or it would never catch one
-    private static final double CATCH_CHANCE = 0.4;
+    private static final double CATCH_CHANCE = 0.25;
+    private static final int HUNGRY = 30;
+    private static final int SNACK_ENERGY = 2;
+    private static final double SNACK_CHANCE = 0.3; // gives less than the 1 energy it uses each tick
     private static final double WANDER_CHANCE = 0.6;
 
     public Fox(int x, int y) {
@@ -23,6 +29,9 @@ public class Fox extends Animal {
     protected void act(World world, AnimalManager animals, Random random) {
         if (getEnergy() <= getMaxEnergy() - RABBIT_ENERGY && hunt(world, animals, random)) {
             return;
+        }
+        if (getEnergy() < HUNGRY && random.nextDouble() < SNACK_CHANCE) {
+            eat(SNACK_ENERGY);
         }
         if (random.nextDouble() < WANDER_CHANCE) {
             wander(world, animals, random);
@@ -59,7 +68,7 @@ public class Fox extends Animal {
 
     @Override
     protected int getMaxEnergy() {
-        return 120;
+        return 80;
     }
 
     @Override
@@ -69,17 +78,27 @@ public class Fox extends Animal {
 
     @Override
     protected int getBreedingEnergy() {
-        return 85;
+        return 60;
     }
 
     @Override
     protected int getBreedingPause() {
-        return 120;
+        return 60;
+    }
+
+    @Override
+    protected int getPregnancyTicks() {
+        return 25;
+    }
+
+    @Override
+    protected int getMaxLitter() {
+        return 3;
     }
 
     @Override
     protected int getTerritory() {
-        return 9;
+        return 7;
     }
 
     @Override
