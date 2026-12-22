@@ -78,7 +78,7 @@ plan-----> | Version  | What we build                        |
 | **V0.4** | Wind                                    |
 | **V0.5** | Trees                                   |
 | **V0.6** | Rabbits                                 |
-| **V0.7** | Wolves                                  |
+| **V0.7** | Foxes (instead of wolves)               |
 | **V0.8** | Eagles                                  |
 | **V0.9** | Weather + ecosystem statistics          |
 | **V1.0** | Save/load + polished UI + documentation |

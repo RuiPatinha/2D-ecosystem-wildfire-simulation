@@ -8,9 +8,9 @@ import java.util.Random;
  */
 public class Vegetation {
 
-    static final int EATEN_GRASS_TICKS = 15;
-    static final int BURNED_GRASS_TICKS = 30;
-    static final int BURNED_TREE_TICKS = 120;
+    static final int EATEN_GRASS_TICKS = 12;
+    static final int BURNED_GRASS_TICKS = 100;
+    static final int BURNED_TREE_TICKS = 200;
     private static final double GROW_CHANCE = 0.1;
 
     public static void update(World world, Random random) {

@@ -37,6 +37,19 @@
     </dependencies>
 
     <build>
+        <!-- The game only needs these pictures from the art pack -->
+        <resources>
+            <resource>
+                <directory>src/main/java</directory>
+                <includes>
+                    <include>DuckCompany/Resources/PNG/Without_shadow/Hare/*.png</include>
+                    <include>DuckCompany/Resources/PNG/Without_shadow/Fox/*.png</include>
+                    <include>DuckCompany/Resources/PNG/Assets_separately/Trees/*tree3.png</include>
+                    <include>DuckCompany/Resources/PNG/Assets_separately/Trees/Tree3.png</include>
+                </includes>
+            </resource>
+        </resources>
+
         <plugins>
 
             <plugin>
