@@ -6,7 +6,7 @@ A small living world in Java and JavaFX. Rabbits graze, foxes hunt them, and wil
 sweep through the forests with the wind. Nobody controls the animals: the population
 rises and falls because of a few simple rules.
 
-![Two wildfires spreading through the forest while rabbits and foxes run away](docs/screenshot.png)
+![A wildfire spreading through the forest, with a live graph of the rabbits and foxes in the corner](docs/screenshot.png)
 
 ## Play it on Windows
 
@@ -39,7 +39,9 @@ To build the Windows version, use `.\packaging\build-windows.ps1 0.7.0`.
 | `W` | Change the wind |
 | `+` / `-` | Faster / slower |
 | `Space` | Pause |
-| `N` | New world |
+| `G` | Show or hide the population graph |
+| `N` | New world with the same settings |
+| `S` | Settings: rabbits, foxes and wind, or random ones |
 
 ## The rules
 

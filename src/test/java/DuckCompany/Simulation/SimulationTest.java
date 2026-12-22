@@ -3,6 +3,7 @@ package DuckCompany.Simulation;
 import DuckCompany.Animals.Animal;
 import DuckCompany.Animals.AnimalType;
 import DuckCompany.Animals.Position;
+import DuckCompany.Environment.Wind;
 import DuckCompany.World.CellType;
 import org.junit.jupiter.api.Test;
 
@@ -122,5 +123,46 @@ class SimulationTest {
             foxSpread += f * f;
         }
         return together / Math.sqrt(rabbitSpread * foxSpread);
+    }
+
+    @Test
+    void aWorldStartsWithTheChosenSettings() {
+        for (Settings settings : new Settings[]{
+                new Settings(Settings.MAX_RABBITS, Settings.MAX_FOXES, Wind.NORTH),
+                new Settings(Settings.MIN_RABBITS, Settings.MIN_FOXES, Wind.NONE)}) {
+            Simulation simulation = new Simulation(60, 40, settings, new Random(1));
+
+            assertEquals(settings.rabbits(), simulation.getAnimals().count(AnimalType.RABBIT));
+            assertEquals(settings.foxes(), simulation.getAnimals().count(AnimalType.FOX));
+            assertEquals(settings.wind(), simulation.getWeather().getWind());
+        }
+    }
+
+    @Test
+    void randomSettingsStayInsideTheLimitsOfTheMenu() {
+        Random random = new Random(1);
+        Set<Wind> winds = new HashSet<>();
+        for (int i = 0; i < 1000; i++) {
+            Settings settings = Settings.random(random);
+            assertTrue(settings.rabbits() >= Settings.MIN_RABBITS && settings.rabbits() <= Settings.MAX_RABBITS);
+            assertTrue(settings.foxes() >= Settings.MIN_FOXES && settings.foxes() <= Settings.MAX_FOXES);
+            winds.add(settings.wind());
+        }
+        assertEquals(Wind.values().length, winds.size());
+    }
+
+    @Test
+    void theHistoryKeepsTheLatestTicks() {
+        PopulationHistory history = new PopulationHistory();
+        for (int i = 0; i < PopulationHistory.CAPACITY + 50; i++) {
+            history.record(i, 2 * i);
+        }
+
+        int last = PopulationHistory.CAPACITY + 49;
+        assertEquals(PopulationHistory.CAPACITY, history.size());
+        assertEquals(last, history.getRabbits(0));
+        assertEquals(2 * (last - 10), history.getFoxes(10));
+        assertEquals(50, history.getRabbits(PopulationHistory.CAPACITY - 1));
+        assertThrows(IndexOutOfBoundsException.class, () -> history.getRabbits(PopulationHistory.CAPACITY));
     }
 }

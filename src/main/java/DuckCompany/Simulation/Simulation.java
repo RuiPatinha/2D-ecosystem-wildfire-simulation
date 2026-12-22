@@ -7,7 +7,6 @@ import DuckCompany.Animals.Fox;
 import DuckCompany.Animals.Position;
 import DuckCompany.Animals.Rabbit;
 import DuckCompany.Environment.Weather;
-import DuckCompany.Environment.Wind;
 import DuckCompany.Fire.FireSimulator;
 import DuckCompany.World.Cell;
 import DuckCompany.World.CellType;
@@ -23,9 +22,6 @@ import java.util.Random;
  */
 public class Simulation {
 
-    private static final int CELLS_PER_RABBIT = 25;
-    private static final int CELLS_PER_FOX = 90;
-
     // Animals from outside the map move in when a species is nearly gone, and foxes follow plenty of food
     private static final double ARRIVAL_CHANCE = 0.02;
     private static final int RABBITS_ARRIVING = 6;
@@ -36,19 +32,24 @@ public class Simulation {
     private final World world;
     private final Weather weather;
     private final AnimalManager animals = new AnimalManager();
+    private final PopulationHistory history = new PopulationHistory();
     private final Random random;
     private int tick;
 
     public Simulation(int columns, int rows, Random random) {
+        this(columns, rows, Settings.balanced(columns, rows), random);
+    }
+
+    public Simulation(int columns, int rows, Settings settings, Random random) {
         this.world = new World(columns, rows);
-        this.weather = new Weather(Wind.EAST);
+        this.weather = new Weather(settings.wind());
         this.random = random;
 
         new TerrainGenerator(random).generate(world);
 
-        int cells = columns * rows;
-        addAnimals(AnimalType.RABBIT, cells / CELLS_PER_RABBIT, 0, columns);
-        addAnimals(AnimalType.FOX, cells / CELLS_PER_FOX, 0, columns);
+        addAnimals(AnimalType.RABBIT, settings.rabbits(), 0, columns);
+        addAnimals(AnimalType.FOX, settings.foxes(), 0, columns);
+        recordPopulation();
     }
 
     public void step() {
@@ -59,6 +60,11 @@ public class Simulation {
         Vegetation.update(world, weather.getEvent(), random);
         animals.update(world, weather.getEvent(), random);
         welcomeNewAnimals();
+        recordPopulation();
+    }
+
+    private void recordPopulation() {
+        history.record(animals.count(AnimalType.RABBIT), animals.count(AnimalType.FOX));
     }
 
     /** Lights a cell. Only grass and trees can burn. */
@@ -100,7 +106,8 @@ public class Simulation {
     }
 
     private void addAnimals(AnimalType type, int amount, int fromColumn, int width) {
-        for (int tries = 0; amount > 0 && tries < 1000; tries++) {
+        int maxTries = amount * 100; // in case there is no room left
+        for (int tries = 0; amount > 0 && tries < maxTries; tries++) {
             int x = fromColumn + random.nextInt(width);
             int y = random.nextInt(world.getRows());
 
@@ -110,6 +117,10 @@ public class Simulation {
                 amount--;
             }
         }
+    }
+
+    public PopulationHistory getHistory() {
+        return history;
     }
 
     public World getWorld() {

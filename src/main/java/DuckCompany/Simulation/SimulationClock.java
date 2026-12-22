@@ -39,8 +39,8 @@ public class SimulationClock extends AnimationTimer {
         onFrame.accept(progress);
     }
 
-    public void togglePause() {
-        paused = !paused;
+    public void setPaused(boolean paused) {
+        this.paused = paused;
     }
 
     public boolean isPaused() {
