@@ -2,3 +2,4 @@ mvnw text eol=lf
 *.cmd text eol=crlf
 *.png binary
 *.psd binary
+*.ico binary

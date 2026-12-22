@@ -8,7 +8,16 @@ rises and falls because of a few simple rules.
 
 ![Two wildfires spreading through the forest while rabbits and foxes run away](docs/screenshot.png)
 
-## Run it
+## Play it on Windows
+
+1. Download the zip from the [latest release](https://github.com/RuiPatinha/2D-ecosystem-wildfire-simulation/releases/latest).
+2. Right-click it and choose **Extract All**.
+3. Open `EcosystemWildfireSimulator.exe`. You don't need to install Java.
+
+Windows may show a blue "Windows protected your PC" message, because the program isn't signed
+with a paid certificate. Choose **More info**, then **Run anyway**, or run it from the code instead.
+
+## Run it from the code
 
 You need Java 26. Maven is downloaded for you.
 
@@ -18,7 +27,8 @@ cd 2D-ecosystem-wildfire-simulation
 ./mvnw javafx:run
 ```
 
-On Windows, use `mvnw.cmd javafx:run`. To run the tests, use `./mvnw test`.
+On Windows, use `.\mvnw.cmd javafx:run`. To run the tests, use `./mvnw test`.
+To build the Windows version, use `.\packaging\build-windows.ps1 0.7.0`.
 
 ## Controls
 
